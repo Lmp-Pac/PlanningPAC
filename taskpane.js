@@ -591,7 +591,14 @@ async function configureAutoOpen() {
         console.error(tag, "Échec de l'enregistrement", result.error);
       }
     });
-
+    
+    // Demander l'ouverture automatique du panneau latéral
+    try {
+      await Office.addin.showAsTaskpane();
+      console.info("[PAC autoopen] Panneau latéral demandé");
+    } catch (error) {
+      console.error("[PAC autoopen] Impossible d'ouvrir le panneau :", error);
+    }
   } catch (error) {
     console.error(tag, "Erreur de configuration", error);
   }
