@@ -565,10 +565,34 @@ async function loadConfiguration(context) {
 }
 
 async function configureAutoOpen() {
+  const tag = "[PAC autoopen]";
+
   try {
-    if (Office.addin && Office.addin.setStartupBehavior)
-      await Office.addin.setStartupBehavior(Office.StartupBehavior.load);
-    Office.context.document.settings.set("Office.AutoShowTaskpaneWithDocument", true);
-    Office.context.document.settings.saveAsync(() => {});
-  } catch (error) { console.warn("Ouverture automatique indisponible", error); }
+    if (Office.addin?.setStartupBehavior) {
+      await Office.addin.setStartupBehavior(
+        Office.StartupBehavior.load
+      );
+      console.info(tag, "Démarrage automatique configuré");
+
+      const behavior = await Office.addin.getStartupBehavior();
+      console.info(tag, "Comportement actuel :", behavior);
+    } else {
+      console.warn(tag, "API de démarrage indisponible");
+    }
+
+    const settings = Office.context.document.settings;
+
+    settings.set("Office.AutoShowTaskpaneWithDocument", true);
+
+    settings.saveAsync((result) => {
+      if (result.status === Office.AsyncResultStatus.Succeeded) {
+        console.info(tag, "Paramètre enregistré avec succès");
+      } else {
+        console.error(tag, "Échec de l'enregistrement", result.error);
+      }
+    });
+
+  } catch (error) {
+    console.error(tag, "Erreur de configuration", error);
+  }
 }
